@@ -2,7 +2,7 @@
 
 Mid term milestone (audio) of the project **"Neural Architecture for Variable Rate Video Compression using Mamba Architecture"**.
 
-A neural speech codec for 16 kHz audio: a convolutional encoder and decoder with our own **Mamba-3** blocks and a 16 codebook residual vector quantiser. **One trained model works at 4 bitrates** (6.4, 12.8, 19.2 and 25.6 kbit/s, that is 40× to 10× compression), just by keeping 4, 8, 12 or 16 codebooks. Trained without any GAN.
+A neural speech codec for 16 kHz audio: a convolutional encoder and decoder with my own **Mamba-3** blocks and a 16 codebook residual vector quantiser. **One trained model works at 4 bitrates** (6.4, 12.8, 19.2 and 25.6 kbit/s, that is 40× to 10× compression), just by keeping 4, 8, 12 or 16 codebooks. Trained without any GAN.
 
 The full report (theory of Mamba-1, Mamba-2 and Mamba-3, the codec, training and results) is in [`report/Mamba_Codec_Final_Report.pdf`](report/Mamba_Codec_Final_Report.pdf).
 
@@ -12,19 +12,19 @@ The full report (theory of Mamba-1, Mamba-2 and Mamba-3, the codec, training and
 
 | Codec | kbit/s | Compression | PESQ ↑ | STOI ↑ | SI-SDR (dB) ↑ | LSD (dB) ↓ |
 |---|---|---|---|---|---|---|
-| **Ours, 4 codebooks** | **6.41** | **40×** | **3.16 ± 0.09** | **0.938 ± 0.004** | **10.0 ± 0.9** | **7.27 ± 0.15** |
+| **My codec, 4 codebooks** | **6.41** | **40×** | **3.16 ± 0.09** | **0.938 ± 0.004** | **10.0 ± 0.9** | **7.27 ± 0.15** |
 | MP3 8k | 8.09 | 32× | 1.54 ± 0.08 | 0.854 ± 0.006 | 9.3 ± 1.2 | 21.5 ± 0.8 |
 | Opus 6k | 6.26 | 41× | 2.24 ± 0.07 | 0.914 ± 0.004 | 4.9 ± 1.0 | 14.8 ± 0.7 |
-| **Ours, 8 codebooks** | **12.81** | **20×** | **3.76 ± 0.07** | **0.967 ± 0.003** | **13.4 ± 0.9** | **6.45 ± 0.14** |
+| **My codec, 8 codebooks** | **12.81** | **20×** | **3.76 ± 0.07** | **0.967 ± 0.003** | **13.4 ± 0.9** | **6.45 ± 0.14** |
 | MP3 16k | 16.11 | 16× | 2.28 ± 0.13 | 0.968 ± 0.002 | 13.3 ± 1.1 | 15.4 ± 0.7 |
 | Opus 12k | 12.08 | 21× | 3.98 ± 0.04 | 0.974 ± 0.002 | 11.3 ± 0.9 | 6.06 ± 0.13 |
 
 Paired Wilcoxon tests over speakers, **Holm corrected over all 40 comparisons** (10 codec pairs × 4 metrics):
 
-- At **40×** our codec is significantly better than MP3 8k on all 4 metrics, with about 21% fewer bits (6.41 vs 8.09 kbit/s). It also beats Opus 6k on all 4 (about the same bits, 6.41 vs 6.26).
+- At **40×** my codec is significantly better than MP3 8k on all 4 metrics, with about 21% fewer bits (6.41 vs 8.09 kbit/s). It also beats Opus 6k on all 4 (about the same bits, 6.41 vs 6.26).
 - At **20×** it is significantly better than MP3 16k in PESQ and LSD with 20% fewer bits; for STOI and SI-SDR **no significant difference was detected** (Holm p = 0.81 for both).
-- In PESQ it beats MP3 at every bitrate. Opus is better from about 12 kbit/s, and **Opus 24k (23.45 kbit/s) beats our 16 codebooks (25.61 kbit/s) on all 4 metrics with fewer bits**. Not every pair gives the other codec more bits: Opus 6k, MP3 24k and Opus 24k all have fewer bits than the setting of ours they are compared with.
-- Wiping the Mamba state at every frame lowered PESQ in all 72 paired comparisons (12 speakers × 3 bitrates × 2 reset types, mean drops 0.34–0.50), so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which we haven't done.
+- In PESQ it beats MP3 at every bitrate. Opus is better from about 12 kbit/s, and **Opus 24k (23.45 kbit/s) beats my 16 codebooks (25.61 kbit/s) on all 4 metrics with fewer bits**. Not every pair gives the other codec more bits: Opus 6k, MP3 24k and Opus 24k all have fewer bits than the setting of mine they are compared with.
+- Wiping the Mamba state at every frame lowered PESQ in all 72 paired comparisons (12 speakers × 3 bitrates × 2 reset types, mean drops 0.34–0.50), so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which I haven't done yet.
 - PESQ (via a differentiable approximation) and SI-SDR are part of the training loss, so they are not independent judges; a listening test would be the proper check.
 
 **Supplementary: all 76 unseen speakers** (`test-clean` + 39 `dev-clean`, 149 clips, 74.2 min) give the same numbers within the confidence intervals. With Holm correction only one verdict differs from `test-clean`: SI-SDR of 12 codebooks vs MP3 24k, where MP3 becomes significantly better (Holm p = 0.006). The 16 codebooks vs MP3 24k SI-SDR result is not significant in both (on all 76 speakers the raw p = 0.0185 becomes Holm p = 0.0555).
@@ -40,7 +40,7 @@ The updated eval notebook writes these same files directly (both Holm CSVs, `rat
 
 **Two compression ratios.** The `compression` column in `results.csv` is source WAV file bytes ÷ coded file bytes, so it includes the 44-byte WAV header. The report, the tables above and the plot axes use 256 kbit/s ÷ measured bitrate (16-bit PCM payload). The difference is tiny but it can change the last digit: Opus 32k is 8.25 and shows as 8.3× from the CSV field and 8.2× in the report. Runs of the updated notebook also write the second one as `ratio_vs_pcm`.
 
-**Note on the executed run.** All results come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. After that run the eval notebook was updated (test-clean shown first, Holm correction added, and the model in `model/best.pt` found automatically). The codec, data and metrics did not change, so no new run was needed: the Holm tables above were computed from that run's `per_segment.csv`, and the updated notebook gives the same tables. That is why the outputs printed in the executed run show the 76 speakers first and raw p-values only, and why `comparison.csv` there still calls 16 codebooks vs MP3 24k in SI-SDR a win for us (raw p = 0.0185); after the Holm correction it is not significant.
+**Note on the executed run.** All results come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. After that run the eval notebook was updated (test-clean shown first, Holm correction added, and the model in `model/best.pt` found automatically). The codec, data and metrics did not change, so no new run was needed: the Holm tables above were computed from that run's `per_segment.csv`, and the updated notebook gives the same tables. That is why the outputs printed in the executed run show the 76 speakers first and raw p-values only, and why `comparison.csv` there still calls 16 codebooks vs MP3 24k in SI-SDR a win for my codec (raw p = 0.0185); after the Holm correction it is not significant.
 
 ![rate-quality on test-clean](results/eval_76_speakers/rate_quality_test_clean.png)
 
@@ -94,7 +94,7 @@ This only runs the evaluation, no training. It uses the model in `model/best.pt`
    EVAL_SPLITS = ("test-clean",)
    MAX_SEGMENTS = 6
    ```
-4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to a new folder for each run, `codec_results/eval_large/<date-time>/`. These 6 clips come from only 3 speakers, so the significance tests are skipped and labelled "test skipped: insufficient paired speakers". This is just to check that everything works.
+4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with my codec and the baselines, and writes the tables to a new folder for each run, `codec_results/eval_large/<date-time>/`. These 6 clips come from only 3 speakers, so the significance tests are skipped and labelled "test skipped: insufficient paired speakers". This is just to check that everything works.
 
 On Kaggle: upload the notebook, upload `model/best.pt` as a dataset and attach it (the notebook finds any `best.pt` under `/kaggle/input`), turn Internet on, and run. A GPU is optional for the demo.
 
