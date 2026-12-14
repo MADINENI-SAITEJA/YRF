@@ -1,0 +1,10 @@
+# Python 3.10+; the notebooks install these themselves on Kaggle
+torch>=2.1
+numpy
+scipy
+matplotlib
+soundfile
+pesq          # wideband PESQ metric
+pystoi        # STOI metric
+torch-pesq    # differentiable PESQ loss used in training
+# also needs FFmpeg (with libmp3lame, libopus, libvorbis) for the MP3 / AAC / Opus / Ogg Vorbis baselines
