@@ -89,14 +89,14 @@ This only runs the evaluation, no training. It uses the model in `model/best.pt`
    EVAL_SPLITS = ("test-clean",)
    MAX_SEGMENTS = 6
    ```
-4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to `codec_results/eval_large/`. With only 6 clips the significance tests are not meaningful, this is just to check that everything works.
+4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to `codec_results/eval_large/`. These 6 clips come from only 3 speakers, so the significance tests are skipped and labelled "test skipped: insufficient paired speakers". This is just to check that everything works.
 
 On Kaggle: upload the notebook, upload `model/best.pt` as a dataset and attach it (the notebook finds any `best.pt` under `/kaggle/input`), turn Internet on, and run. A GPU is optional for the demo.
 
 ## Full reproduction (Kaggle)
 
 1. **Training.** Create a notebook from `notebooks/Mamba_YRF_Codec_full_training_many_speakers.ipynb`. Settings: Accelerator **GPU** (T4), Internet **on**. **Save Version → Save & Run All**. About 9.5 h: 55 min data download and conversion, 8.1 h training (75,000 steps, 0.388 s/step), then a first test. Results are zipped as `codec_results_final_many.zip`. If the session stops, attach the output as input and run again, it continues from `last.pt`.
-2. **Evaluation.** Create a notebook from `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb`, attach the training run's output (or `model/best.pt` as a dataset) as input, keep the default settings (`test-clean` + `dev-clean`, all segments) and run it (about 1.5 h on a T4). It prints the `test-clean` table and tests first (main result) and then all speakers (supplementary), with raw and Holm corrected p-values.
+2. **Evaluation.** Create a notebook from `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb`, attach the training run's output (or `model/best.pt` as a dataset) as input, keep the default settings (`test-clean` + `dev-clean`, all segments) and run it (about 1.5 h on a T4). In this full mode the notebook stops before exporting the tables if any codec setting is missing a clip or has a missing headline metric. It prints the `test-clean` table and tests first (main result) and then all speakers (supplementary), with raw and Holm corrected p-values.
 
 The speakers, validation clips and test segments come from a fixed seed (11), so the data sets are identical on every run.
 
