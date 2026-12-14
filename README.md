@@ -1,6 +1,6 @@
 # Variable Rate Speech Codec with Mamba-3
 
-Stage 1 (audio) of the project **"Neural Architecture for Variable Rate Video Compression using Mamba Architecture"**.
+Mid term milestone (audio) of the project **"Neural Architecture for Variable Rate Video Compression using Mamba Architecture"**.
 
 A neural speech codec for 16 kHz audio: a convolutional encoder and decoder with our own **Mamba-3** blocks and a 16 codebook residual vector quantiser. **One trained model works at 4 bitrates** (6.4, 12.8, 19.2 and 25.6 kbit/s, that is 40× to 10× compression), just by keeping 4, 8, 12 or 16 codebooks. Trained without any GAN.
 
@@ -89,7 +89,7 @@ This only runs the evaluation, no training. It uses the model in `model/best.pt`
    EVAL_SPLITS = ("test-clean",)
    MAX_SEGMENTS = 6
    ```
-4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to `codec_results/eval_large/`. These 6 clips come from only 3 speakers, so the significance tests are skipped and labelled "test skipped: insufficient paired speakers". This is just to check that everything works.
+4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to a new folder for each run, `codec_results/eval_large/<date-time>/`. These 6 clips come from only 3 speakers, so the significance tests are skipped and labelled "test skipped: insufficient paired speakers". This is just to check that everything works.
 
 On Kaggle: upload the notebook, upload `model/best.pt` as a dataset and attach it (the notebook finds any `best.pt` under `/kaggle/input`), turn Internet on, and run. A GPU is optional for the demo.
 
