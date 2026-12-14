@@ -13,9 +13,9 @@ The full report (theory of Mamba-1, Mamba-2 and Mamba-3, the codec, training and
 | Codec | kbit/s | Compression | PESQ ↑ | STOI ↑ | SI-SDR (dB) ↑ | LSD (dB) ↓ |
 |---|---|---|---|---|---|---|
 | **Ours, 4 codebooks** | **6.41** | **40×** | **3.16 ± 0.09** | **0.938 ± 0.004** | **10.0 ± 0.9** | **7.27 ± 0.15** |
-| MP3 8k | 8.09 | 32× | 1.55 ± 0.08 | 0.854 ± 0.006 | 9.3 ± 1.2 | 21.5 ± 0.8 |
+| MP3 8k | 8.09 | 32× | 1.54 ± 0.08 | 0.854 ± 0.006 | 9.3 ± 1.2 | 21.5 ± 0.8 |
 | Opus 6k | 6.26 | 41× | 2.24 ± 0.07 | 0.914 ± 0.004 | 4.9 ± 1.0 | 14.8 ± 0.7 |
-| **Ours, 8 codebooks** | **12.81** | **20×** | **3.76 ± 0.08** | **0.967 ± 0.003** | **13.4 ± 0.9** | **6.45 ± 0.14** |
+| **Ours, 8 codebooks** | **12.81** | **20×** | **3.76 ± 0.07** | **0.967 ± 0.003** | **13.4 ± 0.9** | **6.45 ± 0.14** |
 | MP3 16k | 16.11 | 16× | 2.28 ± 0.13 | 0.968 ± 0.002 | 13.3 ± 1.1 | 15.4 ± 0.7 |
 | Opus 12k | 12.08 | 21× | 3.98 ± 0.04 | 0.974 ± 0.002 | 11.3 ± 0.9 | 6.06 ± 0.13 |
 
@@ -27,7 +27,7 @@ Paired Wilcoxon tests over speakers, **Holm corrected over all 40 comparisons** 
 - Wiping the Mamba state at every frame costs about 0.4 PESQ, so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which we haven't done.
 - PESQ (via a differentiable approximation) and SI-SDR are part of the training loss, so they are not independent judges; a listening test would be the proper check.
 
-**Supplementary: all 76 unseen speakers** (`test-clean` + 39 `dev-clean`, 149 clips, 74.2 min) give the same numbers within the confidence intervals. With Holm correction only 2 verdicts differ from `test-clean`, both SI-SDR vs MP3 24k: with 12 codebooks MP3 becomes significantly better (Holm p = 0.006), and with 16 codebooks the raw p = 0.0185 becomes Holm p = 0.0555, so no significant difference detected.
+**Supplementary: all 76 unseen speakers** (`test-clean` + 39 `dev-clean`, 149 clips, 74.2 min) give the same numbers within the confidence intervals. With Holm correction only one verdict differs from `test-clean`: SI-SDR of 12 codebooks vs MP3 24k, where MP3 becomes significantly better (Holm p = 0.006). The 16 codebooks vs MP3 24k SI-SDR result is not significant in both (on all 76 speakers the raw p = 0.0185 becomes Holm p = 0.0555).
 
 Files in [`results/eval_76_speakers/`](results/eval_76_speakers/):
 - `comparison_holm_test_clean.csv`: the main significance tests (raw and Holm p-values),
