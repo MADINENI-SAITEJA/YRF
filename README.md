@@ -36,6 +36,10 @@ Files in [`results/eval_76_speakers/`](results/eval_76_speakers/):
 - `results.csv`, `comparison.csv`: all 76 speakers, from the original run (raw p-values only),
 - `per_segment.csv`: every clip, codec and metric, so all of the above can be recomputed.
 
+The updated eval notebook writes these same files directly (both Holm CSVs, `rate_quality_test_clean.png` and `rate_quality_large.png`), so a new run gives the same set of files.
+
+**Two compression ratios.** The `compression` column in `results.csv` is source WAV file bytes ÷ coded file bytes, so it includes the 44-byte WAV header. The report, the tables above and the plot axes use 256 kbit/s ÷ measured bitrate (16-bit PCM payload). The difference is tiny but it can change the last digit: Opus 32k is 8.25 and shows as 8.3× from the CSV field and 8.2× in the report. Runs of the updated notebook also write the second one as `ratio_vs_pcm`.
+
 **Note on the executed run.** All results come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. After that run the eval notebook was updated (test-clean shown first, Holm correction added, and the model in `model/best.pt` found automatically). The codec, data and metrics did not change, so no new run was needed: the Holm tables above were computed from that run's `per_segment.csv`, and the updated notebook gives the same tables. That is why the outputs printed in the executed run show the 76 speakers first and raw p-values only, and why `comparison.csv` there still calls 16 codebooks vs MP3 24k in SI-SDR a win for us (raw p = 0.0185); after the Holm correction it is not significant.
 
 ![rate-quality on test-clean](results/eval_76_speakers/rate_quality_test_clean.png)
@@ -45,7 +49,7 @@ Files in [`results/eval_76_speakers/`](results/eval_76_speakers/):
 | | |
 |---|---|
 | audio | 16 kHz mono, 200 frames/s (stride 4·4·5 = 80 samples) |
-| encoder / decoder | conv stages 32 → 64 → 128 channels with dilated residual units, repeat-and-convolve upsampling |
+| encoder / decoder | conv stages 32 → 64 → 128 → 256 channels with dilated residual units (decoder in reverse, 256 → 128 → 64 → 32), repeat-and-convolve upsampling. The checkpoint stores `channels=(32, 64, 128)` and `width=256` separately; the code appends the width as the last stage |
 | sequence model | 2 Mamba-3 blocks per side (width 256, 16 heads, state 8, trapezoidal update, rotating state) |
 | quantiser | residual VQ, 16 codebooks × 256 entries (8 bits), EMA updates, quantiser dropout |
 | parameters | 3.7 M (`model/best.pt`) |

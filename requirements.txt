@@ -1,10 +1,10 @@
-# Python 3.10+; the notebooks install these themselves on Kaggle
-torch>=2.1
+# Python 3.10+; the notebooks install what is missing themselves on Kaggle
+torch>=2.3     # training uses torch.amp.GradScaler("cuda"), added in PyTorch 2.3
 numpy
 scipy
 matplotlib
-soundfile
-pesq          # wideband PESQ metric
-pystoi        # STOI metric
-torch-pesq    # differentiable PESQ loss used in training
-# also needs FFmpeg (with libmp3lame, libopus, libvorbis) for the MP3 / AAC / Opus / Ogg Vorbis baselines
+ipython        # audio players and tables in the notebooks (comes with Jupyter)
+pesq           # wideband PESQ metric
+pystoi         # STOI metric
+torch-pesq     # differentiable PESQ loss, only needed for training
+# also needs FFmpeg with the libmp3lame, aac, libopus and libvorbis encoders for the MP3 / AAC / Opus / Ogg Vorbis baselines
