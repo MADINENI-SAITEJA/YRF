@@ -24,7 +24,7 @@ Paired Wilcoxon tests over speakers, **Holm corrected over all 40 comparisons** 
 - At **40×** our codec is significantly better than MP3 8k on all 4 metrics, with about 21% fewer bits (6.41 vs 8.09 kbit/s). It also beats Opus 6k on all 4 (about the same bits, 6.41 vs 6.26).
 - At **20×** it is significantly better than MP3 16k in PESQ and LSD with 20% fewer bits; for STOI and SI-SDR **no significant difference was detected** (Holm p = 0.81 for both).
 - In PESQ it beats MP3 at every bitrate. Opus is better from about 12 kbit/s, and **Opus 24k (23.45 kbit/s) beats our 16 codebooks (25.61 kbit/s) on all 4 metrics with fewer bits**. Not every pair gives the other codec more bits: Opus 6k, MP3 24k and Opus 24k all have fewer bits than the setting of ours they are compared with.
-- Wiping the Mamba state at every frame costs about 0.4 PESQ, so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which we haven't done.
+- Wiping the Mamba state at every frame lowered PESQ in all 72 paired comparisons (12 speakers × 3 bitrates × 2 reset types, mean drops 0.34–0.50), so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which we haven't done.
 - PESQ (via a differentiable approximation) and SI-SDR are part of the training loss, so they are not independent judges; a listening test would be the proper check.
 
 **Supplementary: all 76 unseen speakers** (`test-clean` + 39 `dev-clean`, 149 clips, 74.2 min) give the same numbers within the confidence intervals. With Holm correction only one verdict differs from `test-clean`: SI-SDR of 12 codebooks vs MP3 24k, where MP3 becomes significantly better (Holm p = 0.006). The 16 codebooks vs MP3 24k SI-SDR result is not significant in both (on all 76 speakers the raw p = 0.0185 becomes Holm p = 0.0555).
@@ -71,7 +71,8 @@ The notebooks download the data from openslr by themselves.
 notebooks/
   Mamba_YRF_Codec_full_training_many_speakers.ipynb   trains the codec from scratch and runs a first test
   Mamba_YRF_Codec_eval_many_speakers.ipynb            loads the trained model, full test with statistics
-  runs/                                               the executed Kaggle runs with all outputs and logs
+  runs/notebook2cf91100ac.ipynb                       executed Kaggle training run (outputs and logs)
+  runs/notebookfb035ae459.ipynb                       executed Kaggle evaluation run (outputs and logs)
 model/best.pt                                         trained model (step 75,000)
 results/training_run/                                 training curve, state reset test, figures
 results/eval_76_speakers/                             test results, significance tests, figures
