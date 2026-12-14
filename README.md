@@ -8,25 +8,37 @@ The full report (theory of Mamba-1, Mamba-2 and Mamba-3, the codec, training and
 
 ## Results
 
-Tested on **76 speakers never used in training** (LibriTTS `test-clean` + `dev-clean`, 149 clips of up to 30 s, 74.2 min). Mean ± 95% confidence interval over speakers.
+**Main result: LibriTTS `test-clean`**, 37 speakers that the training never touched (73 clips of up to 30 s, 36.5 min). Mean ± 95% confidence interval over speakers, bitrates are measured from the real files.
 
 | Codec | kbit/s | Compression | PESQ ↑ | STOI ↑ | SI-SDR (dB) ↑ | LSD (dB) ↓ |
 |---|---|---|---|---|---|---|
-| **Ours, 4 codebooks** | **6.4** | **40×** | **3.16 ± 0.06** | **0.938 ± 0.003** | **10.3 ± 0.6** | **7.30 ± 0.11** |
-| MP3 8k | 8.1 | 32× | 1.58 ± 0.05 | 0.854 ± 0.004 | 9.7 ± 0.7 | 21.2 ± 0.6 |
-| Opus 6k | 6.3 | 41× | 2.25 ± 0.05 | 0.913 ± 0.003 | 5.2 ± 0.6 | 14.5 ± 0.5 |
-| **Ours, 8 codebooks** | **12.8** | **20×** | **3.75 ± 0.06** | **0.967 ± 0.002** | **13.6 ± 0.6** | **6.48 ± 0.11** |
-| MP3 16k | 16.1 | 16× | 2.35 ± 0.09 | 0.968 ± 0.001 | 13.6 ± 0.7 | 15.2 ± 0.5 |
-| Opus 12k | 12.1 | 21× | 3.96 ± 0.04 | 0.974 ± 0.001 | 11.6 ± 0.6 | 6.06 ± 0.09 |
+| **Ours, 4 codebooks** | **6.41** | **40×** | **3.16 ± 0.09** | **0.938 ± 0.004** | **10.0 ± 0.9** | **7.27 ± 0.15** |
+| MP3 8k | 8.09 | 32× | 1.55 ± 0.08 | 0.854 ± 0.006 | 9.3 ± 1.2 | 21.5 ± 0.8 |
+| Opus 6k | 6.26 | 41× | 2.24 ± 0.07 | 0.914 ± 0.004 | 4.9 ± 1.0 | 14.8 ± 0.7 |
+| **Ours, 8 codebooks** | **12.81** | **20×** | **3.76 ± 0.08** | **0.967 ± 0.003** | **13.4 ± 0.9** | **6.45 ± 0.14** |
+| MP3 16k | 16.11 | 16× | 2.28 ± 0.13 | 0.968 ± 0.002 | 13.3 ± 1.1 | 15.4 ± 0.7 |
+| Opus 12k | 12.08 | 21× | 3.98 ± 0.04 | 0.974 ± 0.002 | 11.3 ± 0.9 | 6.06 ± 0.13 |
 
-- At **40×** our codec is significantly better than MP3 (and Opus 6k) on all 4 metrics, with about 20% fewer bits than MP3.
-- At **20×** it is much better than MP3 in PESQ and spectral distance, and statistically equal in STOI and SI-SDR.
-- In PESQ it beats MP3 at every bitrate. Opus is still better from about 12 kbit/s.
-- Wiping the Mamba state at every frame costs about 0.4 PESQ, so the model really uses its memory.
+Paired Wilcoxon tests over speakers, **Holm corrected over all 40 comparisons** (10 codec pairs × 4 metrics):
 
-All numbers: [`results/eval_76_speakers/`](results/eval_76_speakers/) (`results.csv`, `comparison.csv` with the Wilcoxon tests, `results_by_split.csv`, `per_segment.csv`).
+- At **40×** our codec is significantly better than MP3 8k on all 4 metrics, with about 21% fewer bits (6.41 vs 8.09 kbit/s). It also beats Opus 6k on all 4 (about the same bits, 6.41 vs 6.26).
+- At **20×** it is significantly better than MP3 16k in PESQ and LSD with 20% fewer bits; for STOI and SI-SDR **no significant difference was detected** (Holm p = 0.81 for both).
+- In PESQ it beats MP3 at every bitrate. Opus is better from about 12 kbit/s, and **Opus 24k (23.45 kbit/s) beats our 16 codebooks (25.61 kbit/s) on all 4 metrics with fewer bits**. Not every pair gives the other codec more bits: Opus 6k, MP3 24k and Opus 24k all have fewer bits than the setting of ours they are compared with.
+- Wiping the Mamba state at every frame costs about 0.4 PESQ, so the trained codec relies on its state. How much Mamba itself adds over a non-Mamba codec would need a separately trained control model, which we haven't done.
+- PESQ (via a differentiable approximation) and SI-SDR are part of the training loss, so they are not independent judges; a listening test would be the proper check.
 
-![rate-quality](results/eval_76_speakers/rate_quality_large.png)
+**Supplementary: all 76 unseen speakers** (`test-clean` + 39 `dev-clean`, 149 clips, 74.2 min) give the same numbers within the confidence intervals. With Holm correction only 2 verdicts differ from `test-clean`, both SI-SDR vs MP3 24k: with 12 codebooks MP3 becomes significantly better (Holm p = 0.006), and with 16 codebooks the raw p = 0.0185 becomes Holm p = 0.0555, so no significant difference detected.
+
+Files in [`results/eval_76_speakers/`](results/eval_76_speakers/):
+- `comparison_holm_test_clean.csv`: the main significance tests (raw and Holm p-values),
+- `comparison_holm_all_76.csv`: the same on all 76 speakers,
+- `results_by_split.csv`: means per split (the `test-clean` rows are the main table above),
+- `results.csv`, `comparison.csv`: all 76 speakers, from the original run (raw p-values only),
+- `per_segment.csv`: every clip, codec and metric, so all of the above can be recomputed.
+
+**Note on the executed run.** All results come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. After that run the eval notebook was updated (test-clean shown first, Holm correction added, and the model in `model/best.pt` found automatically). The codec, data and metrics did not change, so no new run was needed: the Holm tables above were computed from that run's `per_segment.csv`, and the updated notebook gives the same tables. That is why the outputs printed in the executed run show the 76 speakers first and raw p-values only, and why `comparison.csv` there still calls 16 codebooks vs MP3 24k in SI-SDR a win for us (raw p = 0.0185); after the Holm correction it is not significant.
+
+![rate-quality on test-clean](results/eval_76_speakers/rate_quality_test_clean.png)
 
 ## Model
 
@@ -36,7 +48,7 @@ All numbers: [`results/eval_76_speakers/`](results/eval_76_speakers/) (`results.
 | encoder / decoder | conv stages 32 → 64 → 128 channels with dilated residual units, repeat-and-convolve upsampling |
 | sequence model | 2 Mamba-3 blocks per side (width 256, 16 heads, state 8, trapezoidal update, rotating state) |
 | quantiser | residual VQ, 16 codebooks × 256 entries (8 bits), EMA updates, quantiser dropout |
-| parameters | 3.7 M (`model/best.pt`, 16 MB) |
+| parameters | 3.7 M (`model/best.pt`) |
 | loss | waveform L1 + MSE, spectral convergence, fine log STFT, complex STFT (+ above 2 kHz), mel, differentiable PESQ, SI-SDR, commitment. **No GAN.** |
 | file format | `.mrv`: 28 byte header + bit packed indices |
 
@@ -47,30 +59,44 @@ All numbers: [`results/eval_76_speakers/`](results/eval_76_speakers/) (`results.
 | use | split | speakers | audio |
 |---|---|---|---|
 | training | `train-clean-100` (all) + 45% of the speakers of `train-clean-360` (seeded hash) | 665 | 140.8 h |
-| validation | `dev-clean`, 2 clips of 2 s per speaker | 40 | 80 clips |
-| test | `test-clean` + `dev-clean`, up to 2 segments of 30 s per speaker | 76 | 74.2 min |
+| validation | `dev-clean`, 2 clips of 2 s per speaker (progress prints only) | 40 | 80 clips |
+| test, main | `test-clean`, up to 2 segments of 30 s per speaker | 37 | 36.5 min |
+| test, supplementary | `test-clean` + `dev-clean` | 76 | 74.2 min |
 
-The notebooks download the data from openslr automatically.
+The notebooks download the data from openslr by themselves.
 
 ## Repository
 
 ```
 notebooks/
-  full_training_many_speakers.ipynb   trains the codec from scratch and runs a first test
-  eval_many_speakers.ipynb            loads the trained model, 76 speaker test with statistics
-  runs/                               the executed Kaggle runs with all outputs and logs
-model/best.pt                         trained model (step 75,000)
-results/training_run/                 results, training curve, state reset test, figures
-results/eval_76_speakers/             main results, significance tests, figure
-report/                               final report (PDF)
+  Mamba_YRF_Codec_full_training_many_speakers.ipynb   trains the codec from scratch and runs a first test
+  Mamba_YRF_Codec_eval_many_speakers.ipynb            loads the trained model, full test with statistics
+  runs/                                               the executed Kaggle runs with all outputs and logs
+model/best.pt                                         trained model (step 75,000)
+results/training_run/                                 training curve, state reset test, figures
+results/eval_76_speakers/                             test results, significance tests, figures
+report/                                               final report (PDF)
 ```
 
-## How to run (Kaggle)
+## Quick demo with the pretrained model (about 10 minutes)
 
-1. Create a notebook and upload `notebooks/full_training_many_speakers.ipynb`.
-2. Settings: Accelerator **GPU** (T4), Internet **on**.
-3. **Save Version → Save & Run All**. About 9.5 h: 55 min data download and conversion, 8.1 h training (75,000 steps, 0.388 s/step), then the test. Results are zipped as `codec_results_final_many.zip`. If the session stops, attach the output as input and run again, it continues from `last.pt`.
-4. For the 76 speaker evaluation, upload `notebooks/eval_many_speakers.ipynb`, attach the training run's output (or this repo's `model/best.pt`) as input, and run it (about 1.5 h).
+This only runs the evaluation, no training. It uses the model in `model/best.pt`.
+
+1. Clone the repo and install the requirements and FFmpeg (see below).
+2. Open `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb` (from the repo root or from `notebooks/`, both work: the notebook looks for `model/best.pt` and `../model/best.pt` first).
+3. In the settings cell set
+   ```python
+   EVAL_SPLITS = ("test-clean",)
+   MAX_SEGMENTS = 6
+   ```
+4. Run all. It downloads `test-clean` (about 1.2 GB), codes 6 clips with our codec and the baselines, and writes the tables to `codec_results/eval_large/`. With only 6 clips the significance tests are not meaningful, this is just to check that everything works.
+
+On Kaggle: upload the notebook, upload `model/best.pt` as a dataset and attach it (the notebook finds any `best.pt` under `/kaggle/input`), turn Internet on, and run. A GPU is optional for the demo.
+
+## Full reproduction (Kaggle)
+
+1. **Training.** Create a notebook from `notebooks/Mamba_YRF_Codec_full_training_many_speakers.ipynb`. Settings: Accelerator **GPU** (T4), Internet **on**. **Save Version → Save & Run All**. About 9.5 h: 55 min data download and conversion, 8.1 h training (75,000 steps, 0.388 s/step), then a first test. Results are zipped as `codec_results_final_many.zip`. If the session stops, attach the output as input and run again, it continues from `last.pt`.
+2. **Evaluation.** Create a notebook from `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb`, attach the training run's output (or `model/best.pt` as a dataset) as input, keep the default settings (`test-clean` + `dev-clean`, all segments) and run it (about 1.5 h on a T4). It prints the `test-clean` table and tests first (main result) and then all speakers (supplementary), with raw and Holm corrected p-values.
 
 The speakers, validation clips and test segments come from a fixed seed (11), so the data sets are identical on every run.
 
