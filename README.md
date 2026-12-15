@@ -36,11 +36,11 @@ Files in [`results/eval_76_speakers/`](results/eval_76_speakers/):
 - `results.csv`, `comparison.csv`: all 76 speakers, from the original run (raw p-values only),
 - `per_segment.csv`: every clip, codec and metric, so all of the above can be recomputed.
 
-The updated eval notebook writes these same files directly (both Holm CSVs, `rate_quality_test_clean.png` and `rate_quality_large.png`), so a new run gives the same set of files.
+**Which notebook made which file.** The Kaggle evaluation run (`Mamba_YRF_Codec_eval_many_speakers.ipynb`) made `per_segment.csv`, `results.csv`, `results_by_split.csv`, `comparison.csv` (plain Wilcoxon tests, no correction) and `rate_quality_large.png`. After that run, `notebooks/holm_from_saved_results.ipynb` read the saved `per_segment.csv` and `results_by_split.csv` and made the two Holm CSVs and `rate_quality_test_clean.png`; it needs only numpy, pandas, scipy and matplotlib and runs in a few seconds, so anyone can redo the tests.
 
-**Two compression ratios.** The `compression` column in `results.csv` is source WAV file bytes ÷ coded file bytes, so it includes the 44-byte WAV header. The report, the tables above and the plot axes use 256 kbit/s ÷ measured bitrate (16-bit PCM payload). The difference is tiny but it can change the last digit: Opus 32k is 8.25 and shows as 8.3× from the CSV field and 8.2× in the report. Runs of the updated notebook also write the second one as `ratio_vs_pcm`.
+**Two compression ratios.** The `compression` column in `results.csv` is source WAV file bytes ÷ coded file bytes, so it includes the 44-byte WAV header. The report, the tables above and the plot axes use 256 kbit/s ÷ measured bitrate (16-bit PCM payload). The difference is tiny but it can change the last digit: Opus 32k is 8.25 and shows as 8.3× from the CSV field and 8.2× in the report.
 
-**Note on the executed run.** All results come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. After that run the eval notebook was updated (test-clean shown first, Holm correction added, and the model in `model/best.pt` found automatically). The codec, data and metrics did not change, so no new run was needed: the Holm tables above were computed from that run's `per_segment.csv`, and the updated notebook gives the same tables. That is why the outputs printed in the executed run show the 76 speakers first and raw p-values only, and why `comparison.csv` there still calls 16 codebooks vs MP3 24k in SI-SDR a win for my codec (raw p = 0.0185); after the Holm correction it is not significant.
+**Note on the executed runs.** All scores come from one evaluation run on Kaggle, saved with its outputs in `notebooks/runs/`. That run used plain Wilcoxon tests without a correction, which is why its `comparison.csv` still calls 16 codebooks vs MP3 24k in SI-SDR a win for my codec (raw p = 0.0185); after the Holm correction it is not significant. The Holm correction and the test-clean view were added afterwards in the separate Holm notebook, whose executed Kaggle run is also in `notebooks/runs/`. The eval notebook in the repository is the same code as the executed run, except for changes that do not affect any result: it finds `model/best.pt` from the repository, writes each run to a new folder, refuses to export tables when a clip or metric is missing, labels skipped tests in the quick demo, and has corrected description text and two corrected printed messages (the PESQ install message and the clip count line). Run on the same data it gives the same `results.csv`, `results_by_split.csv` and `comparison.csv` as the executed run.
 
 ![rate-quality on test-clean](results/eval_76_speakers/rate_quality_test_clean.png)
 
@@ -75,8 +75,10 @@ The notebooks download the data from openslr by themselves.
 notebooks/
   Mamba_YRF_Codec_full_training_many_speakers.ipynb   trains the codec from scratch and runs a first test
   Mamba_YRF_Codec_eval_many_speakers.ipynb            loads the trained model, full test with statistics
+  holm_from_saved_results.ipynb                       Holm corrected significance tests + test-clean figure from the saved results (seconds, no GPU)
   runs/notebook2cf91100ac.ipynb                       executed Kaggle training run (outputs and logs)
   runs/notebookfb035ae459.ipynb                       executed Kaggle evaluation run (outputs and logs)
+  runs/holm_from_saved_results_kaggle_run.ipynb      executed Kaggle run of the Holm notebook (outputs)
 model/best.pt                                         trained model (step 75,000)
 results/training_run/                                 training curve, state reset test, figures
 results/eval_76_speakers/                             test results, significance tests, figures
@@ -101,7 +103,8 @@ On Kaggle: upload the notebook, upload `model/best.pt` as a dataset and attach i
 ## Full reproduction (Kaggle)
 
 1. **Training.** Create a notebook from `notebooks/Mamba_YRF_Codec_full_training_many_speakers.ipynb`. Settings: Accelerator **GPU** (T4), Internet **on**. **Save Version → Save & Run All**. About 9.5 h: 55 min data download and conversion, 8.1 h training (75,000 steps, 0.388 s/step), then a first test. Results are zipped as `codec_results_final_many.zip`. If the session stops, attach the output as input and run again, it continues from `last.pt`.
-2. **Evaluation.** Create a notebook from `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb`, attach the training run's output (or `model/best.pt` as a dataset) as input, keep the default settings (`test-clean` + `dev-clean`, all segments) and run it (about 1.5 h on a T4). In this full mode the notebook stops before exporting the tables if any codec setting is missing a clip or has a missing headline metric. It prints the `test-clean` table and tests first (main result) and then all speakers (supplementary), with raw and Holm corrected p-values.
+2. **Evaluation.** Create a notebook from `notebooks/Mamba_YRF_Codec_eval_many_speakers.ipynb`, attach the training run's output (or `model/best.pt` as a dataset) as input, keep the default settings (`test-clean` + `dev-clean`, all segments) and run it (about 1.5 h on a T4). In this full mode the notebook stops before exporting the tables if any codec setting is missing a clip or has a missing headline metric.
+3. **Significance tests.** Run `notebooks/holm_from_saved_results.ipynb` (CPU, Internet on or the results folder uploaded). It reads the evaluation's `per_segment.csv` and `results_by_split.csv` and writes the Holm corrected tests for `test-clean` (main result) and all 76 speakers, plus the test-clean figure.
 
 The speakers, validation clips and test segments come from a fixed seed (11), so the data sets are identical on every run.
 
