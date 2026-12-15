@@ -2,7 +2,7 @@
 
 Mid term milestone (audio) of the project **"Neural Architecture for Variable Rate Video Compression using Mamba Architecture"**.
 
-A neural speech codec for 16 kHz audio: a convolutional encoder and decoder with my own **Mamba-3** blocks and a 16 codebook residual vector quantiser. **One trained model works at 4 bitrates** (6.4, 12.8, 19.2 and 25.6 kbit/s, that is 40× to 10× compression), just by keeping 4, 8, 12 or 16 codebooks. Trained without any GAN.
+A neural speech codec for 16 kHz audio: a convolutional encoder and decoder with **Mamba-3** blocks written in plain PyTorch and a 16 codebook residual vector quantiser. **One trained model works at 4 bitrates** (6.4, 12.8, 19.2 and 25.6 kbit/s, that is 40× to 10× compression), just by keeping 4, 8, 12 or 16 codebooks. Trained without any GAN.
 
 The full report (theory of Mamba-1, Mamba-2 and Mamba-3, the codec, training and results) is in [`report/Mamba_Codec_Final_Report.pdf`](report/Mamba_Codec_Final_Report.pdf).
 
